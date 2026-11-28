@@ -15,7 +15,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker,
 
 DB_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost/dwellora")
 SECRET = os.environ.get("JWT_SECRET") or sys.exit("Set the JWT_SECRET environment variable first.")
-engine = create_engine(DB_URL)
+engine = create_engine(DB_URL, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 # ---------- pricing (server is the source of truth; mirrors the website planner) ----------
