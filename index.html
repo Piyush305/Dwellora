@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dwellora – Your home. Always cared for.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f5;--surface:#fff;--ink:#12303b;--mute:#4d6670;--line:#d3e0dc;--leaf:#2f6b4f;--lamp:#e9a93b;--lamp-ink:#3a2700;--deep:#12303b;--deepink:#eaf1f0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1f26;--surface:#142b34;--ink:#eaf1f0;--mute:#9db5ba;--line:#26424b;--leaf:#6fc59a;--deep:#08161b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1f26;--surface:#142b34;--ink:#eaf1f0;--mute:#9db5ba;--line:#26424b;--leaf:#6fc59a;--deep:#08161b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.12;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:700}h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}h3{font-size:1.25rem}
+p{margin:0 0 1em;max-width:62ch}a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--lamp);color:var(--lamp-ink);padding:8px 14px;z-index:20}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+nav{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{font:700 1.4rem Fraunces,serif;text-decoration:none;display:flex;gap:8px;align-items:center;margin-right:auto}
+nav a:not(.logo):not(.btn){text-decoration:none;color:var(--mute);font-weight:500}nav a:hover{color:var(--ink)}
+@media(max-width:760px){nav{flex-wrap:wrap;gap:6px 16px;padding:8px 0}nav a.hide{order:5;font-size:.95rem;padding:8px 0}}
+.btn{display:inline-block;border:0;border-radius:10px;background:var(--lamp);color:var(--lamp-ink);font:600 1rem Figtree,sans-serif;padding:12px 20px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:start;padding:56px 0 72px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.lede{font-size:1.2rem;color:var(--mute)}
+.window{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin-top:28px}
+.window i{aspect-ratio:1;border-radius:6px;background:var(--deep);opacity:.9}
+.window i.on{background:var(--lamp);opacity:1;animation:glow 4s ease-in-out 1}
+@keyframes glow{0%{opacity:.2}100%{opacity:1}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.planner h2{font-size:1.5rem}
+label,legend{font-weight:600;font-size:.95rem}
+fieldset{border:0;padding:0;margin:0 0 16px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer;font-weight:400}
+.opt input{width:20px;min-height:0;margin-top:3px;accent-color:var(--leaf)}
+.opt small{display:block;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,transparent)}
+.result{background:var(--deep);color:var(--deepink);border-radius:12px;padding:18px;margin:16px 0}
+.result b{font:700 1.5rem Fraunces,serif;display:block}.result small{opacity:.8}
+.note{font-size:.9rem;color:var(--mute)}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:110px;resize:vertical}
+.card{color:var(--ink)}.band .card p,.band .card .note{color:var(--mute)}.card .row{margin-bottom:12px}
+.err{color:#b3261e;font-size:.9rem;min-height:1.3em}@media(prefers-color-scheme:dark){.err{color:#ff9a90}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.svc{border-top:4px solid var(--leaf);padding-top:16px}
+.svc:nth-child(2n){border-color:var(--lamp)}
+.svc p{color:var(--mute)}
+.band{background:var(--deep);color:var(--deepink)}
+.band .note,.band p{color:#b9cdd0}
+.pkg{display:flex;flex-direction:column}.pkg h3{margin-bottom:4px}.pkg ul{padding-left:20px;color:var(--mute);margin:0 0 16px}.pkg .btn{margin-top:auto;text-align:center}
+.pkg.best{border:2px solid var(--lamp)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+ol.steps li{counter-increment:s;padding-top:12px;border-top:2px solid var(--line)}
+ol.steps li::before{content:"Step " counter(s);display:block;font-weight:600;color:var(--leaf);margin-bottom:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;font:500 1rem Figtree,sans-serif;cursor:pointer;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.ok{border:2px solid var(--leaf);border-radius:12px;padding:16px}
+.tabs button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.bk{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}.bk ul{margin:8px 0;padding-left:20px}.bk small{color:var(--mute)}.bk .btn{margin-top:8px}.bk select{width:auto;min-width:200px;margin:4px 8px 4px 0}
+.pill{float:right;border:1.5px solid currentColor;border-radius:999px;padding:0 10px;font-size:.85rem;font-weight:600}.s-requested{color:#9a5b00}.s-confirmed,.s-in_progress{color:var(--leaf)}.s-completed{color:var(--mute)}
+@media(prefers-color-scheme:dark){.s-requested{color:#e9a93b}}
+#dview h3{margin-top:1.2em}#dview h3:first-child{margin-top:0}
+[hidden]{display:none!important}
+.vr{margin:28px 0 0;max-width:420px;border:1px solid var(--line);border-left:5px solid var(--lamp);border-radius:12px;padding:16px 18px;background:var(--surface)}.vr figcaption span{display:block;color:var(--mute);font-size:.9rem}.vr ul{list-style:none;padding:0;margin:12px 0}.vr li{padding-left:26px;position:relative;margin:6px 0}.vr li::before{content:"✓";position:absolute;left:0;color:var(--leaf);font-weight:700}
+.totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:12;background:var(--lamp);color:var(--lamp-ink);border-radius:999px;padding:10px 16px;text-decoration:none;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.rsum{display:flex;gap:24px;align-items:center;margin:12px 0}.rbig{font:700 3.2rem Fraunces,serif;line-height:1}.star{color:#e9a93b;letter-spacing:2px}
+.bar{display:grid;grid-template-columns:14px 1fr 24px;gap:8px;align-items:center;font-size:.9rem}.bar i{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i b{display:block;height:100%;background:#e9a93b}
+.rc{border-bottom:1px solid var(--line);padding:16px 0}.rc p{margin:6px 0 10px}.av{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:600;margin-right:10px;vertical-align:middle}.rc .btn{padding:6px 12px;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.mark{height:40px;width:auto;background:#fff;border-radius:10px;padding:2px 5px}
+body.lock{overflow:hidden}
+#intro{position:fixed;inset:0;z-index:100;background:#fff;color:#12303b;display:grid;place-items:center;text-align:center;transition:opacity .6s ease,visibility .6s;animation:introout .6s 3.6s forwards}
+#intro.out{opacity:0;visibility:hidden}
+#intro .in{position:relative;display:grid;place-items:center;gap:6px}
+#intro img{width:min(260px,60vw);height:auto;animation:pop 1s cubic-bezier(.2,.8,.2,1) both}
+#intro .halo{position:absolute;top:0;width:min(420px,80vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e9a93b55,transparent 65%);animation:halo 2.4s ease-out both}
+#intro .wm{font:700 clamp(2rem,6vw,3rem) Fraunces,Georgia,serif;opacity:0;animation:rise .8s .8s ease-out forwards}
+#intro .tg{color:#4d6670;opacity:0;animation:rise .8s 1.2s ease-out forwards}
+#introskip{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));background:#fff;border:1.5px solid #b9cdd0;border-radius:999px;padding:8px 16px;font:500 .95rem Figtree,sans-serif;color:#12303b;cursor:pointer;min-height:44px}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes halo{from{opacity:0;transform:scale(.4)}60%{opacity:1}to{opacity:.6;transform:scale(1.1)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes introout{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+</head>
+<body>
+<div id="intro"><button type="button" id="introskip">Skip intro</button><div class="in" aria-hidden="true"><div class="halo"></div><img id="introlg" alt=""><div class="wm">Dwellora</div><div class="tg">Your home. Always cared for.</div></div></div>
+<script>try{if(sessionStorage.getItem('dwintro')==='1')document.getElementById('intro').remove()}catch(e){}</script>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><nav aria-label="Main">
+<a class="logo" href="#top"><img class="mark" src="data:image/webp;base64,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" width="48" height="40" alt="">Dwellora</a>
+<a class="hide" href="#top">Home</a><a class="hide" href="#services">Services</a><a class="hide" href="#plans">Plans</a><a class="hide" href="#demo">Live demo</a><a class="hide" href="#reviews">Reviews</a>
+<a id="nacc" href="#account">Sign up or log in</a><a class="btn" href="#plan">Plan a trip</a></nav></div></header>
+
+<main id="main">
+<div class="wrap hero" id="top">
+<div>
+<h1>Your home. Always cared for.</h1>
+<p class="lede">Dwellora’s own trained team looks after homes in Bhopal and Indore: security, garden care and home monitoring, so a trip or a long work week never means an unwatched house.</p>
+<p><a class="btn" href="#plan">Plan your Home Away</a> <a class="btn ghost" href="#services">See services</a></p>
+<figure class="vr"><figcaption><b>Sample visit report</b><span>Home Watch · Arera Colony, Bhopal</span></figcaption><ul><li>Front door and gate locked</li><li>Windows closed, no damage seen</li><li>Plants watered, two parcels collected</li></ul><p class="note">Sent to you by the Dwellora team after every visit.</p></figure>
+</div>
+
+<div class="card planner" id="plan">
+<h2>Home Away planner</h2>
+<p class="note">Tell us when you’re away and what you need. We’ll suggest a plan to review.</p>
+<form id="pf" novalidate>
+<div style="margin-bottom:16px"><label for="city">City</label><select id="city"><option>Bhopal</option><option>Indore</option></select></div>
+<div style="margin-bottom:16px"><label for="ad">Full address: house or flat number, street and area</label><input id="ad" autocomplete="street-address"></div>
+<div class="row"><div><label for="lm">Landmark (optional)</label><input id="lm"></div><div><label for="pc">Pincode</label><input id="pc" inputmode="numeric" maxlength="6" autocomplete="postal-code"></div></div>
+<div class="row"><div><label for="from">Away from</label><input type="date" id="from"></div><div><label for="to">Back on</label><input type="date" id="to"></div></div>
+<fieldset><legend>Services</legend>
+<label class="opt"><input type="checkbox" name="s" value="garden" data-r="120"><span>Plant and garden care<small>Watering and upkeep visits · about ₹120 a day</small></span></label>
+<label class="opt"><input type="checkbox" name="s" value="watch" data-r="180"><span>Home monitoring<small>Property checks with a visit report · about ₹180 a day</small></span></label>
+<label class="opt"><input type="checkbox" name="s" value="guard" data-r="1100"><span>Residential security<small>Shifts by our licensed guards · about ₹1,100 a day</small></span></label>
+<label class="opt"><input type="checkbox" name="s" value="personal" data-r="2200"><span>Personal security<small>Personal protection or event security by qualified staff · about ₹2,200 a day</small></span></label>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+<div class="result" aria-live="polite" id="res"><small>Choose your dates and at least one service.</small></div>
+<p class="note">Estimates are indicative. Final price and booking depend on confirmed worker availability and agreed service terms.</p>
+<div class="row"><div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div><div><label for="ph">Phone</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div></div>
+<button class="btn" type="submit">Request booking</button>
+</form>
+<div class="ok" id="ok" hidden tabindex="-1"></div>
+</div>
+</div>
+
+<section id="services" class="band"><div class="wrap">
+<h2>Four ways we look after a home</h2>
+<div class="grid">
+<div class="svc"><h3>Residential security</h3><p>Security personnel for suitable homes, on hourly, daily, weekly or custom shifts.</p></div>
+<div class="svc"><h3>Plant and garden care</h3><p>Scheduled watering, plant care and routine upkeep so the garden is still green when you return.</p></div>
+<div class="svc"><h3>Home monitoring</h3><p>Periodic visits to check doors, windows and visible conditions, take in agreed parcels and send you a report.</p></div>
+<div class="svc"><h3>Personal security</h3><p>Personal protection and event security, only by qualified staff who meet the legal requirements.</p></div>
+</div></div></section>
+
+<section id="plans"><div class="wrap">
+<h2>Ready-made plans, or build your own</h2>
+<p>Every plan can be adjusted to your dates and property. Pick one to start the planner.</p>
+<div class="grid">
+<div class="card pkg"><h3>Green Care</h3><p class="note">For plant owners</p><ul><li>Scheduled watering</li><li>Garden upkeep visits</li><li>Photo updates</li></ul><button class="btn ghost" data-pick="garden">Start with Green Care</button></div>
+<div class="card pkg"><h3>Home Watch</h3><p class="note">For short and long trips</p><ul><li>Periodic property checks</li><li>Visit reports</li><li>Parcel coordination where agreed</li></ul><button class="btn ghost" data-pick="watch">Start with Home Watch</button></div>
+<div class="card pkg best"><h3>Complete Care</h3><p class="note">Tailored combination</p><ul><li>Eligible security, monitoring and garden services</li><li>One schedule, one point of contact</li></ul><button class="btn" data-pick="garden,watch">Start with Complete Care</button></div>
+</div></div></section>
+
+<section style="background:var(--surface)"><div class="wrap">
+<h2>How a booking works</h2>
+<ol class="steps">
+<li><b>Tell us your dates</b><br>Add your city, travel dates and the services you need.</li>
+<li><b>Review a plan</b><br>See a suggested plan and an indicative price before you commit.</li>
+<li><b>Worker assigned</b><br>We assign one of our own team and confirm your booking.</li>
+<li><b>Get visit reports</b><br>Receive attendance records and service reports on your dashboard.</li>
+</ol></div></section>
+
+<section id="demo" style="background:var(--surface)"><div class="wrap">
+<h2>See how it works: live demo</h2>
+<p>Everything here runs in your browser. Sign up, request a booking in the planner above, then switch views to follow it: the Dwellora team assigns one of its own workers, the worker completes the visit, and you see the report. The support form feeds the team view too.</p>
+<div class="tabs" id="dtabs"><button data-r="c" aria-pressed="true">Customer</button><button data-r="p" aria-pressed="false">Worker</button><button data-r="a" aria-pressed="false">Dwellora team</button><button id="dreset">Reset demo</button></div>
+<p class="note" id="dmsg" role="status"></p>
+<div class="card" id="dview"></div></div></section>
+
+<section id="reviews"><div class="wrap two">
+<div><h2>Customer reviews</h2><div id="rvs"></div><p><button class="btn" id="rvw" type="button">Write a review</button></p><p class="note" id="rvmsg" role="status">Sample reviews for this demo. Signed-in customers can add their own.</p>
+
+<form id="rf" class="card" hidden novalidate><label for="rr">Rating</label><select id="rr"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select><div style="margin:12px 0"><label for="rt">Your review</label><textarea id="rt"></textarea></div><p class="err" role="alert"></p><button class="btn" type="submit">Post review</button></form></div>
+<div><div id="rvl">
+
+</div></div>
+</div></section>
+
+<section id="account" class="band"><div class="wrap two">
+<div><h2>Sign up or log in</h2><p>Create a customer account to request a booking, follow it from request to visit report, and leave a review. Our team handles the rest.</p>
+<form id="au" class="card" novalidate><h3 id="auh">Create your account</h3><div class="tabs"><button type="button" data-m="up" aria-pressed="true">Sign up</button><button type="button" data-m="in" aria-pressed="false">Log in</button></div>
+<div class="row" id="aun"><div><label for="v1">Full name</label><input id="v1" name="name" autocomplete="name"></div><div><label for="v2">Phone</label><input id="v2" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div></div>
+<div class="row"><div><label for="v3">Email</label><input id="v3" name="email" type="email" autocomplete="email"></div><div><label for="v4">Password</label><input id="v4" name="pw" type="password" autocomplete="current-password"></div></div>
+<p class="note">Demo only: no real account is created, the password is not stored, and any password of 8 or more characters works when you log in.</p>
+<p class="err" role="alert"></p><button class="btn" type="submit" id="aub">Create account</button></form>
+<div class="ok card" id="auok" hidden></div></div>
+<div><h3>Our own team, not contractors</h3><p>Every visit is done by a trained Dwellora team member. After you sign up, tell us what you need and we assign a worker from our staff. We’re starting in Bhopal and Indore.</p></div>
+</div></section>
+
+<section id="support"><div class="wrap two">
+<div><h2>Support and complaints</h2><p>Ask a question, report a problem with a visit, or flag a safety concern. Include your booking reference if you have one.</p><p><b>If anyone is in immediate danger, call 112 first.</b></p></div>
+<form id="sp" class="card" novalidate>
+<div class="row"><div><label for="s1">Your name</label><input id="s1" name="name" autocomplete="name"></div><div><label for="s2">Phone</label><input id="s2" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div></div>
+<div class="row"><div><label for="s3">Topic</label><select id="s3" name="type"><option>Question</option><option>Complaint about a visit</option><option>Staff conduct</option><option>Safety incident</option></select></div><div><label for="s4">Booking reference (optional)</label><input id="s4" name="ref" placeholder="DW-XXXXXX"></div></div>
+<div style="margin-bottom:12px"><label for="s5">What happened?</label><textarea id="s5" name="msg"></textarea></div>
+<p class="err" role="alert"></p><button class="btn" type="submit">Send to support</button></form>
+<div class="ok card" id="spok" hidden tabindex="-1"></div>
+</div></section>
+
+<section><div class="wrap"><h2>Questions</h2>
+<details><summary>Can I book more than one service?</summary><p>Yes. Combine services into one plan, or book a single service on its own.</p></details>
+<details><summary>Who will visit my home?</summary><p>A member of the Dwellora team. We assign a worker from our own staff and confirm the booking with you.</p></details>
+<details><summary>Is the price fixed?</summary><p>You see a preview before confirming. The final price depends on service type, duration, location and your requirements.</p></details>
+<details><summary>Do I need to be home?</summary><p>No. Visits are scheduled around your dates, and you get a report after each one.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap"><b>Dwellora</b> · Your home. Always cared for. · Bhopal and Indore, Madhya Pradesh<br>Demo: everything on this page runs in your browser and nothing is sent anywhere.</div></footer>
+<a class="totop" href="#top" aria-label="Back to homepage">↑ Home</a>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},boxes=[].slice.call(document.querySelectorAll('input[name=s]')),
+from=$('#from'),to=$('#to'),res=$('#res'),err=$('#err');
+var t=new Date(),iso=function(d){return d.toISOString().slice(0,10)};
+from.min=to.min=iso(t);
+var fmt=function(n){return '₹'+n.toLocaleString('en-IN')};
+function calc(){
+var a=new Date(from.value),b=new Date(to.value),sel=boxes.filter(function(x){return x.checked});
+err.textContent='';
+var perDay=sel.reduce(function(s,x){return s+ +x.dataset.r},0);
+if(!sel.length){res.innerHTML='<small>Pick a service to see the price.</small>';return null}
+if(!from.value||!to.value){res.innerHTML='<small>Selected services</small><b>'+fmt(perDay)+' a day</b><small>Add your dates to see the total.</small>';return null}
+var days=Math.round((b-a)/864e5);
+if(days<1){err.textContent='Choose a return date after the start date.';res.innerHTML='<small>Selected services</small><b>'+fmt(perDay)+' a day</b>';return null}
+var v=sel.map(function(x){return x.value}),base=perDay*days,disc=sel.length>1?Math.round(base*.05):0,gst=Math.round((base-disc)*.18),sum=base-disc+gst,
+lines=sel.map(function(x){var n=x.parentNode.querySelector('span').childNodes[0].textContent;return '<small>'+n+': '+fmt(+x.dataset.r)+' × '+days+' = '+fmt(+x.dataset.r*days)+'</small><br>'}).join('')+(disc?'<small>Bundle discount (5%): −'+fmt(disc)+'</small><br>':'')+'<small>GST (18%, assumed): '+fmt(gst)+'</small><br>';
+var PN={garden:'Green Care',watch:'Home Watch',guard:'Residential Security',personal:'Personal Security'},plan=v.length===1?PN[v[0]]:'Complete Care';
+var g=v.indexOf('guard')>-1||v.indexOf('personal')>-1;
+res.innerHTML='<small>Suggested plan · '+days+' day'+(days>1?'s':'')+'</small><b>'+plan+' · '+fmt(sum)+'</b>'+lines+'<small>Indicative total including GST</small>'+(g?'<br><small>Security is provided only by licensed guards, as applicable law requires, including PSARA.</small>':'');
+return{plan:plan,days:days,sum:sum,v:v}}
+[from,to].concat(boxes).forEach(function(e){['input','change'].forEach(function(t){e.addEventListener(t,calc)})});
+document.querySelectorAll('[data-pick]').forEach(function(btn){btn.addEventListener('click',function(){
+var p=btn.dataset.pick.split(',');boxes.forEach(function(x){x.checked=p.indexOf(x.value)>-1});calc();$('#plan').scrollIntoView({behavior:'smooth'});$('#city').focus({preventScroll:true})})});
+$('#pf').addEventListener('submit',function(e){
+e.preventDefault();if(!AUTH.user()){err.textContent='Log in or sign up first, so we know who to contact.';$('#account').scrollIntoView({behavior:'smooth'});return}var r=calc();
+if(!r){if(!err.textContent)err.textContent='Add your dates and pick at least one service.';return}
+var nm=$('#nm').value.trim(),ph=$('#ph').value.replace(/\D/g,'').slice(-10);
+if(!nm||ph.length!==10){err.textContent='Enter your name and a 10-digit mobile number.';return}
+if($('#ad').value.trim().length<10||!/^\d{6}$/.test($('#pc').value.trim())){err.textContent='Enter your full address (house or flat number, street, area) and a 6-digit pincode.';$('#ad').focus();return}
+var ref='DW-'+Date.now().toString(36).toUpperCase().slice(-6);
+try{var k=JSON.parse(localStorage.getItem('dw')||'[]');k.push({ref:ref,plan:r.plan,city:$('#city').value,from:from.value,to:to.value});localStorage.setItem('dw',JSON.stringify(k))}catch(x){}
+var ok=$('#ok');ok.hidden=false;
+ok.innerHTML='<b>Request saved, '+nm.replace(/[<>&]/g,'')+'.</b><br>Reference '+ref+' · '+r.plan+' in '+$('#city').value+'. Demo: your request now shows in the Customer dashboard. <a href="#demo">Open the live demo</a>';
+DW.addBooking(r,ref);$('#pf').hidden=true;ok.focus()});
+var tabs=[['Request a booking, pay securely, and see visit reports, attendance records and updates on your dashboard. Your address is shared only with the assigned provider.'],['Submit documents, set availability and manage assigned bookings. Customer addresses open only after you’re assigned.'],['Approve providers, manage the catalogue and pricing, and handle commissions, complaints and incident escalation.']];
+var tb=[].slice.call(document.querySelectorAll('[role=tab]')),pn=$('#p0')||document.createElement('div');
+function show(i){tb.forEach(function(x,j){x.setAttribute('aria-selected',j===i);x.tabIndex=j===i?0:-1});pn.textContent=tabs[i][0];pn.setAttribute('aria-labelledby','t'+i)}
+tb.forEach(function(x,i){x.addEventListener('click',function(){show(i)});x.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n===null)return;n=(n+3)%3;show(n);tb[n].focus()})});
+show(0);
+var DW=(function(){var K='dwdemo4',S=null,role='c',who='p1',el=$('#dview');
+var seed=function(){return{b:[{id:'DW-7E1G9K',svc:['personal'],plan:'Personal Security',city:'Indore · Imran Khan',from:'2026-12-12',to:'2026-12-13',total:2596,status:'confirmed',prov:'p5',paid:true,paidOn:'2026-11-26',rep:[],addr:'Plot 33, Sector C, Sudama Nagar, Indore 452009'},{id:'DW-3T6Y8Z',svc:['watch'],plan:'Home Watch',city:'Bhopal · Ananya Sharma',from:'2027-01-05',to:'2027-01-12',total:1487,status:'requested',prov:'',paid:false,rep:[],addr:'House 7, Shahpura Phase 2 (near Bittan Market), Bhopal 462016'},{id:'DW-5H8N3V',svc:['garden','watch','guard'],plan:'Complete Care',city:'Indore · Imran Khan',from:'2026-12-15',to:'2026-12-22',total:10986,status:'confirmed',prov:'p5',paid:false,rep:[],addr:'Plot 33, Sector C, Sudama Nagar, Indore 452009'},{id:'DW-9J2C6B',svc:['garden'],plan:'Green Care',city:'Bhopal · Neha Joshi',from:'2026-12-18',to:'2026-12-30',total:1699,status:'confirmed',prov:'p2',paid:true,rep:[],addr:'B-14, Arera Colony (near Ravindra Bhawan), Bhopal 462016'},{id:'DW-6P9W1X',svc:['watch'],plan:'Home Watch',city:'Bhopal · Priya Dubey',from:'2026-11-25',to:'2026-12-02',total:1487,status:'in_progress',prov:'p4',paid:true,rep:['Day 1: doors, windows and gate checked, all secure.','Day 3: collected one courier parcel and left it indoors.'],addr:'C-9, Kolar Road (near Lake View Square), Bhopal 462042'},{id:'DW-2R7D4E',svc:['garden'],plan:'Green Care',city:'Indore · Karan Mehta',from:'2026-11-27',to:'2026-12-04',total:991,status:'in_progress',prov:'p6',paid:true,rep:['Watered balcony and indoor plants. Soil moisture is good.'],addr:'Flat 402, Bhawarkua Road (near Geeta Bhawan), Indore 452001'},{id:'DW-1A2B3C',svc:['watch'],plan:'Home Watch',city:'Indore · Rohit Verma',from:'2026-10-02',to:'2026-10-09',total:1487,status:'completed',prov:'p1',paid:true,addr:'Flat 12, Scheme 54, Vijay Nagar (near C21 Mall), Indore 452010',rep:['Checked doors, windows and gate. Collected one parcel. No issues found.']},{id:'DW-8M3Q5T',svc:['garden','watch'],plan:'Complete Care',city:'Bhopal · Ananya Sharma',from:'2026-10-20',to:'2026-10-27',total:2354,status:'completed',prov:'p2',paid:true,rep:['Garden watered and trimmed. Doors and windows checked.','Final visit: all secure, no issues found.'],addr:'House 7, Shahpura Phase 2 (near Bittan Market), Bhopal 462016'},{id:'DW-4F7K2A',svc:['garden'],plan:'Green Care',city:'Bhopal · Neha Joshi',from:'2026-09-05',to:'2026-09-12',total:991,status:'completed',prov:'p2',paid:true,rep:['Watered all plants and trimmed the hedge.','Cleared fallen leaves from the entrance.'],addr:'B-14, Arera Colony (near Ravindra Bhawan), Bhopal 462016'}],pv:[{id:'p1',name:'Ravi Kumar',city:'Indore',service:'Home monitoring',st:'approved'},{id:'p2',name:'Meera Sharma',city:'Bhopal',service:'Plant and garden care',st:'approved'},{id:'p3',name:'Sunil Yadav',city:'Bhopal',service:'Residential security',st:'approved'},{id:'p4',name:'Deepak Rathore',city:'Bhopal',service:'Home monitoring',st:'approved'},{id:'p5',name:'Farhan Ali',city:'Indore',service:'Residential security',st:'approved'},{id:'p6',name:'Sneha Patel',city:'Indore',service:'Plant and garden care',st:'approved'}],tk:[{id:'t1',topic:'Question',name:'Ananya Sharma',msg:'Can I change my visit time on the 18th?',r:[]},{id:'t2',topic:'Complaint about a visit',name:'Priya Dubey',msg:'The first visit started an hour late.',r:[{by:'Dwellora team',text:'Sorry about the delay. We have shared your feedback with the team and will confirm arrival times by message from now on.'}]}]}};
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||seed();
+var save=function(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var lab={requested:'Requested',confirmed:'Confirmed',in_progress:'In progress',completed:'Completed'};
+var by=function(a,i){return a.filter(function(x){return x.id===i})[0]};
+var pname=function(i){var p=by(S.pv,i);return p?esc(p.name):'Not assigned yet'};
+var bcard=function(b,x){return `<div class='bk'><b>${esc(b.plan)}</b> in ${esc(b.city)}<span class='pill s-${b.status}'>${lab[b.status]}</span><br><small>${b.from} to ${b.to} · ${fmt(b.total)} · Worker: ${pname(b.prov)}</small>${b.addr?`<br><small>Address: ${esc(b.addr)}</small>`:''}${b.rep&&b.rep.length?'<ul>'+b.rep.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>':''}${x||''}</div>`};
+/*DEFS*/
+var DLP=window.claude&&claude.use?claude.use('downloads').catch(function(){return null}):Promise.resolve(null);
+var tkv=function(){return S.tk.map(function(t){return `<div class='bk'><b>${esc(t.topic)}</b> · ${esc(t.name)}<span class='pill s-${t.r.length?'confirmed':'requested'}'>${t.r.length?'Replied':'Open'}</span><br><small>${esc(t.msg)}</small>${t.r.map(function(x){return `<p><b>${esc(x.by)}:</b> ${esc(x.text)}</p>`}).join('')}</div>`}).join('')||'<p>No support messages.</p>'};
+var RT={garden:120,watch:180,guard:1100,personal:2200},SN={garden:'Plant and garden care',watch:'Home monitoring',guard:'Residential security',personal:'Personal security'};
+var money=function(n){return 'Rs. '+n.toLocaleString('en-IN')};
+var mkpdf=function(L){var q=function(s){return String(s).replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\$&')};
+var c=L.map(function(l){return 'BT /'+(l.b?'F2':'F1')+' '+(l.s||10)+' Tf '+l.x+' '+l.y+' Td ('+q(l.t)+') Tj ET'}).join('\n');
+var o=[];o[1]='<</Type/Catalog/Pages 2 0 R>>';o[2]='<</Type/Pages/Kids[3 0 R]/Count 1>>';
+o[3]='<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R/F2 5 0 R>>>>/Contents 6 0 R>>';
+o[4]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>';o[5]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>';
+o[6]='<</Length '+c.length+'>>\nstream\n'+c+'\nendstream';
+var s='%PDF-1.4\n',off=[],i;for(i=1;i<=6;i++){off[i]=s.length;s+=i+' 0 obj\n'+o[i]+'\nendobj\n'}
+var x=s.length;s+='xref\n0 7\n0000000000 65535 f \n';for(i=1;i<=6;i++)s+=('0000000000'+off[i]).slice(-10)+' 00000 n \n';
+s+='trailer\n<</Size 7/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';return new Blob([s],{type:'application/pdf'})};
+var inv=function(b){var days=Math.round((new Date(b.to)-new Date(b.from))/864e5),sv=b.svc||[],base=sv.reduce(function(s,k){return s+RT[k]*days},0),disc=sv.length>1?Math.round(base*.05):0,gst=Math.round((base-disc)*.18),tot=base-disc+gst,w=by(S.pv,b.prov),parts=b.city.split(' \u00b7 '),L=[],y=800;
+var T=function(t,x,s,bd){L.push({t:t,x:x,y:y,s:s||10,b:bd})},N=function(d){y-=d},R=function(t,x,s,bd){L.push({t:t,x:x,y:y,s:s||10,b:bd})};
+T('Dwellora',50,22,1);R('INVOICE',440,16,1);N(18);T('Your home. Always cared for.',50);R('No. DW-INV-'+b.id,440);N(14);T('Bhopal and Indore, Madhya Pradesh',50);R('Date: '+(b.paidOn||b.from),440);
+N(40);T('Billed to',50,10,1);N(14);T(parts[1]||'Customer',50,11);
+((b.addr||'').match(/.{1,70}(\s|$)/g)||[]).forEach(function(a){N(14);T(a.trim(),50)});
+N(30);T('Booking '+b.id+': '+b.plan+' in '+parts[0],50,11,1);N(14);T(b.from+' to '+b.to+' ('+days+' days)'+(w?'  |  Assigned worker: '+w.name:''),50);
+N(34);T('Service',50,10,1);R('Days',300,10,1);R('Rate / day',360,10,1);R('Amount',470,10,1);
+sv.forEach(function(k){N(16);T(SN[k],50);R(String(days),300);R(money(RT[k]),360);R(money(RT[k]*days),470)});
+if(disc){N(16);T('Bundle discount (5%)',50);R('-'+money(disc),470)}
+N(16);T('GST (18%, assumed)',50);R(money(gst),470);
+N(24);T('Total paid',50,12,1);R(money(tot),470,12,1);
+N(40);T('Paid on '+(b.paidOn||b.from)+' (demo payment).',50);N(14);T('Demo invoice built from sample data. Not a tax invoice.',50,9);
+var blob=mkpdf(L),fn='Dwellora-invoice-'+b.id+'.pdf';
+DLP.then(function(d){if(d)return d.save({filename:fn,data:blob}).then(function(){$('#dmsg').textContent='Invoice ready: '+b.id});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}).catch(function(e){$('#dmsg').textContent=e&&e.code==='declined'?'Download cancelled.':'Could not save the invoice.'})};
+/*ENDDEFS*/
+var vc=function(){var l=S.b.map(function(b){return bcard(b,b.paid?`<small>Paid (demo)</small> <button class='btn ghost' data-a='inv' data-i='${b.id}'>Download invoice (PDF)</button>`:b.status==='requested'?'<small>Payment opens once a provider is confirmed.</small>':`<button class='btn' data-a='pay' data-i='${b.id}'>Pay ${fmt(b.total)} (demo)</button>`)}).join('');return '<h3>Your bookings</h3>'+(l||`<p>No bookings yet. <a href='#plan'>Plan a trip</a>.</p>`)+'<h3>Support messages</h3>'+tkv()};
+var vp=function(){if(!wk)return wl();who=wk;var ap=[];var l=S.b.filter(function(b){return b.prov===who}).map(function(b){return bcard(b,b.status==='confirmed'?`<button class='btn' data-a='start' data-i='${b.id}'>Start visit</button>`:b.status==='in_progress'?`<button class='btn' data-a='done' data-i='${b.id}'>Complete and send report</button>`:'')}).join('');return `<h3>Assigned to ${pname(wk)}</h3><p><button class='btn ghost' data-a='wlogout'>Log out</button></p><select id='who' hidden>${ap.map(function(p){return `<option value='${p.id}'${p.id===who?' selected':''}>${esc(p.name)} (${esc(p.service)})</option>`}).join('')}</select>${l||'<p>Nothing assigned yet. Assign a booking from the Dwellora team view.</p>'}`};
+var va=function(){var pend=[],ap=S.pv.filter(function(p){return p.st==='approved'}),req=S.b.filter(function(b){return b.status==='requested'});var rev=Math.round(S.b.filter(function(b){return b.paid}).reduce(function(s,b){return s+b.total},0)*.15);
+return `<h3>Dwellora team</h3><p><button class='btn ghost' data-a='alogout'>Log out</button></p><p><b>${S.b.length}</b> bookings · <b>${ap.length}</b> workers on the team · Commission on paid bookings (15%, assumed): <b>${fmt(rev)}</b></p>${pend.map(function(p){return `<div class='bk'>${esc(p.name)} · ${esc(p.city)} · ${esc(p.service)}<br><button class='btn' data-a='ok' data-i='${p.id}'>Approve</button> <button class='btn ghost' data-a='no' data-i='${p.id}'>Reject</button></div>`}).join('')}<h3>Bookings to assign</h3>${req.map(function(b){return bcard(b,`<label for='as${b.id}'>Worker</label><select id='as${b.id}'>${ap.filter(function(p){return b.city.indexOf(p.city)===0}).map(function(p){return `<option value='${p.id}'>${esc(p.name)} (${esc(p.city)})</option>`}).join('')}</select><button class='btn' data-a='asg' data-i='${b.id}'>Assign</button>`)}).join('')||'<p>No bookings waiting.</p>'}<h3>Support tickets</h3>${S.tk.map(function(t){return `<div class='bk'><b>${esc(t.topic)}</b> · ${esc(t.name)}<br><small>${esc(t.msg)}</small>${t.r.map(function(x){return `<p><b>${esc(x.by)}:</b> ${esc(x.text)}</p>`}).join('')}<label for='rp${t.id}'>Reply</label><textarea id='rp${t.id}' style='min-height:70px'></textarea><button class='btn' data-a='rep' data-i='${t.id}'>Send reply</button></div>`}).join('')||'<p>No open tickets.</p>'}`};
+var adm=false;try{adm=sessionStorage.getItem('dwadm')==='1'}catch(e){}
+var WL={ravi:'p1',meera:'p2',sunil:'p3',deepak:'p4',farhan:'p5',sneha:'p6'},wk=null;try{wk=sessionStorage.getItem('dwwk')||null}catch(e){}
+var wl=function(){return `<h3>Worker login</h3><p>Dwellora workers see only the visits assigned to them.</p><form id='wf' novalidate><div class='row'><div><label for='wid'>Worker ID</label><input id='wid' name='wid' autocomplete='username'></div><div><label for='wpw'>Password</label><input id='wpw' name='wpw' type='password' autocomplete='current-password'></div></div><p class='err' role='alert'></p><button class='btn' type='submit'>Log in</button><p class='note'>Demo credentials: ID <b>ravi</b>, <b>meera</b>, <b>sunil</b>, <b>deepak</b>, <b>farhan</b> or <b>sneha</b>, password <b>Worker@2026</b></p></form>`};
+var al=function(){return `<h3>Dwellora team login</h3><p>Only Dwellora staff can see all bookings, assign workers and handle support tickets.</p><form id='af' novalidate><div class='row'><div><label for='aid'>Admin ID</label><input id='aid' name='aid' autocomplete='username'></div><div><label for='apw'>Password</label><input id='apw' name='apw' type='password' autocomplete='current-password'></div></div><p class='err' role='alert'></p><button class='btn' type='submit'>Log in</button><p class='note'>Demo credentials: ID <b>dwellora-admin</b>, password <b>Dwellora@2026</b></p></form>`};
+var render=function(){el.innerHTML=role==='c'?vc():role==='p'?vp():adm?va():al();[].forEach.call(document.querySelectorAll('#dtabs [data-r]'),function(t){t.setAttribute('aria-pressed',t.dataset.r===role)})};
+var M={pay:'Payment recorded (demo).',start:'Visit started.',done:'Report sent to the customer.',ok:'Provider approved.',no:'Application rejected.',asg:'Worker assigned. Booking confirmed.',rep:'Reply sent to the customer.'};
+$('#demo').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.id==='dreset'){S=seed();save();render();$('#dmsg').textContent='Demo reset.';return}
+if(t.dataset.r){role=t.dataset.r;$('#dmsg').textContent='';render();return}
+var a=t.dataset.a,i=t.dataset.i,b=by(S.b,i),p=by(S.pv,i);if(!a)return;
+if(a==='alogout'){adm=false;try{sessionStorage.removeItem('dwadm')}catch(e){}}
+if(a==='wlogout'){wk=null;try{sessionStorage.removeItem('dwwk')}catch(e){}}
+if(a==='inv'){if(b)inv(b);return}
+if(a==='rep'){var tk=by(S.tk,i),tx=($('#rp'+i)||{value:''}).value.trim();if(!tk||tx.length<2){$('#dmsg').textContent='Write a reply first.';return}tk.r.push({by:'Dwellora team',text:tx})}
+if(a==='pay'&&b){b.paid=true;b.paidOn=new Date().toISOString().slice(0,10)}if(a==='start'&&b)b.status='in_progress';
+if(a==='done'&&b){b.status='completed';b.rep=b.rep||[];b.rep.push('Visit completed on '+new Date().toLocaleDateString('en-IN')+'. Doors, windows and gate checked; plants watered; no issues found.')}
+if(a==='ok'&&p)p.st='approved';if(a==='no'&&p)p.st='rejected';
+if(a==='asg'&&b){b.prov=$('#as'+i).value;b.status='confirmed'}
+save();render();$('#dmsg').textContent=M[a]||''});
+$('#demo').addEventListener('change',function(e){if(e.target.id==='who'){who=e.target.value;render();$('#who').focus()}});
+$('#demo').addEventListener('submit',function(e){if(e.target.id!=='wf')return;e.preventDefault();var f=e.target,id=WL[f.elements['wid'].value.trim().toLowerCase()];if(id&&f.elements['wpw'].value==='Worker@2026'){wk=id;try{sessionStorage.setItem('dwwk',id)}catch(x){}render()}else{f.querySelector('.err').textContent='Wrong worker ID or password.'}});
+$('#demo').addEventListener('submit',function(e){if(e.target.id!=='af')return;e.preventDefault();var f=e.target;if(f.elements['aid'].value.trim()==='dwellora-admin'&&f.elements['apw'].value==='Dwellora@2026'){adm=true;try{sessionStorage.setItem('dwadm','1')}catch(x){}render()}else{f.querySelector('.err').textContent='Wrong admin ID or password.'}});
+render();
+return{addBooking:function(r,ref){S.b.unshift({id:ref,svc:r.v,plan:r.plan,city:$('#city').value+(AUTH.user()?' · '+AUTH.user().name:''),from:from.value,to:to.value,total:r.sum,status:'requested',prov:'',paid:false,rep:[],addr:$('#ad').value.trim()+($('#lm').value.trim()?' (near '+$('#lm').value.trim()+')':'')+', '+$('#city').value+' '+$('#pc').value.trim()});save();render()},
+hook:function(k,d,ref){if(k==='PV')S.pv.push({id:'a'+Date.now(),name:d.name,city:d.city,service:d.service,st:'pending'});else S.tk.unshift({id:'t'+Date.now(),topic:d.type,name:d.name,msg:d.msg,r:[]});save();render()}}})();
+var E=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var AUTH=(function(){var U=null,A={},mode='up',f=$('#au'),okb=$('#auok'),nacc=$('#nacc');
+try{U=JSON.parse(localStorage.getItem('dwuser'))}catch(e){}try{A=JSON.parse(localStorage.getItem('dwacc'))||{}}catch(e){}
+var sv=function(){try{localStorage.setItem('dwuser',JSON.stringify(U));localStorage.setItem('dwacc',JSON.stringify(A))}catch(e){}};
+var paint=function(){[].forEach.call(f.querySelectorAll('[data-m]'),function(t){t.setAttribute('aria-pressed',t.dataset.m===mode)});$('#aun').hidden=mode==='in';$('#auh').textContent=mode==='up'?'Create your account':'Welcome back';$('#aub').textContent=mode==='up'?'Create account':'Log in';f.hidden=!!U;okb.hidden=!U;nacc.textContent=U?'Hi, '+U.name.split(' ')[0]:'Sign up or log in';
+if(U){okb.innerHTML=`<b>You’re signed in as ${E(U.name)}.</b><p>Request a booking in the planner, follow it in the live demo and leave a review.</p><button type='button' class='btn ghost' id='alo'>Log out</button>`;$('#nm').value=U.name;$('#ph').value=U.phone;$('#s1').value=U.name;$('#s2').value=U.phone}};
+f.addEventListener('click',function(e){var t=e.target.closest('[data-m]');if(t){mode=t.dataset.m;f.querySelector('.err').textContent='';paint()}});
+okb.addEventListener('click',function(e){if(e.target.id==='alo'){U=null;sv();paint()}});
+f.addEventListener('submit',function(e){e.preventDefault();var g=function(n){return f.elements[n].value.trim()},er=f.querySelector('.err'),em=g('email').toLowerCase();er.textContent='';
+if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';return}
+if(f.elements['pw'].value.length<8){er.textContent='Use at least 8 characters for the password.';return}
+if(mode==='up'){if(!g('name')){er.textContent='Enter your full name.';return}var ph=g('phone').replace(/\D/g,'');if(ph.length!==10){er.textContent='Enter a 10-digit mobile number.';return}A[em]={name:g('name'),phone:ph,email:em}}else if(!A[em]){er.textContent='No account with that email. Sign up first.';return}
+U=A[em];sv();paint();f.reset()});
+paint();return{user:function(){return U}}})();
+var RV=null;try{RV=JSON.parse(localStorage.getItem('dwrv'))}catch(e){}
+RV=RV||[{id:1,n:'Neha Joshi',c:'Bhopal',r:5,t:'We were away for ten days. Plants were healthy when we got back and the visit reports after each check were clear and detailed.',d:'2026-11-12',h:8},{id:2,n:'Rohit Verma',c:'Indore',r:5,t:'Booked Home Watch for a family wedding trip. A team member checked the house every second day and collected our parcels.',d:'2026-10-28',h:5},{id:3,n:'Ananya Sharma',c:'Bhopal',r:4,t:'Good experience overall. Booking was simple and the price shown matched the final bill. Would like evening visit slots too.',d:'2026-10-15',h:3},{id:4,n:'Imran Khan',c:'Indore',r:5,t:'The guard for our weekend event was punctual and professional. Easy to arrange with a single call.',d:'2026-09-30',h:2},{id:5,n:'Priya Dubey',c:'Bhopal',r:3,t:'Garden care was good, but the first visit started an hour late. The team apologised and the next visits were on time.',d:'2026-09-12',h:1},{id:6,n:'Karan Mehta',c:'Indore',r:5,t:'Having one team that handles security and garden care saves me from juggling people. Reports arrive the same day.',d:'2026-08-21',h:4}];
+var rs='new',svr=function(){try{localStorage.setItem('dwrv',JSON.stringify(RV))}catch(e){}};
+var st=function(n){return `<span class='star' role='img' aria-label='${n} out of 5 stars'>${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`};
+var rvr=function(){var n=RV.length,avg=RV.reduce(function(s,x){return s+x.r},0)/n;
+$('#rvs').innerHTML=`<div class='rsum'><div><div class='rbig'>${avg.toFixed(1)}</div>${st(Math.round(avg))}<div class='note'>${n} reviews</div></div><div style='flex:1'>${[5,4,3,2,1].map(function(k){var c=RV.filter(function(x){return x.r===k}).length;return `<div class='bar'><span>${k}</span><i><b style='width:${c/n*100}%'></b></i><span>${c}</span></div>`}).join('')}</div></div>`;
+var L=RV.slice().sort(rs==='new'?function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.id-a.id}:rs==='hi'?function(a,b){return b.r-a.r}:function(a,b){return a.r-b.r});
+$('#rvl').innerHTML=`<label for='rsort'>Sort by</label> <select id='rsort' style='width:auto'>${[['new','Newest'],['hi','Highest rating'],['lo','Lowest rating']].map(function(o){return `<option value='${o[0]}'${o[0]===rs?' selected':''}>${o[1]}</option>`}).join('')}</select>`+L.map(function(x){return `<div class='rc'><span class='av' aria-hidden='true' style='background:${['#2f6b4f','#12303b','#8a5a00','#6b3f7a'][x.n.charCodeAt(0)%4]}'>${E(x.n.charAt(0))}</span><b>${E(x.n)}</b> <span class='note'>${E(x.c)} · ${new Date(x.d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span><div>${st(x.r)}</div><p>${E(x.t)}</p><button class='btn ghost' data-h='${x.id}'${x.m?' disabled':''}>Helpful · ${x.h}</button></div>`}).join('')};
+$('#reviews').addEventListener('change',function(e){if(e.target.id==='rsort'){rs=e.target.value;rvr();$('#rsort').focus()}});
+$('#reviews').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+if(t.id==='rvw'){if(!AUTH.user()){$('#rvmsg').textContent='Log in or sign up to write a review.';$('#account').scrollIntoView({behavior:'smooth'});return}$('#rf').hidden=false;$('#rt').focus();return}
+if(t.dataset.h){var x=RV.filter(function(y){return y.id===+t.dataset.h})[0];if(x&&!x.m){x.h++;x.m=1;svr();rvr()}}});
+$('#rf').addEventListener('submit',function(e){e.preventDefault();var er=this.querySelector('.err'),tx=$('#rt').value.trim();if(tx.length<10){er.textContent='Write at least a sentence about your experience.';return}er.textContent='';
+RV.push({id:Date.now(),n:AUTH.user().name,c:'Customer',r:+$('#rr').value,t:tx,d:new Date().toISOString().slice(0,10),h:0});svr();rvr();this.hidden=true;$('#rt').value='';$('#rvmsg').textContent='Thanks, your review is posted.'});
+rvr();
+function wire(id,out,key,fields,msg){var f=$(id);if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var er=f.querySelector('.err'),d={};er.textContent='';
+for(var i=0;i<fields.length;i++){var el=f.elements[fields[i][0]];if(fields[i][1]&&!el.value.trim()){er.textContent=fields[i][2];el.focus();return}d[fields[i][0]]=el.value.trim()}
+if(d.phone.replace(/\D/g,'').length<10){er.textContent='Enter a 10-digit mobile number.';f.elements.phone.focus();return}
+var ref=key+'-'+Date.now().toString(36).toUpperCase().slice(-6);
+try{var k=JSON.parse(localStorage.getItem(key)||'[]');k.push({ref:ref,topic:d.type||d.service,city:d.city||''});localStorage.setItem(key,JSON.stringify(k))}catch(x){}
+DW.hook(key,d,ref);var o=$(out);o.hidden=false;o.innerHTML='<b>Saved. Reference '+ref+'.</b><br>'+msg;f.hidden=true;o.focus()})}
+wire('#pv','#pvok','PV',[['name',1,'Enter your name or agency.'],['phone',1,'Enter your phone number.'],['city',0],['service',0]],'Demo: your application now appears in the Admin view of the live demo for approval.');
+wire('#sp','#spok','SP',[['name',1,'Enter your name.'],['phone',1,'Enter your phone number.'],['type',0],['msg',1,'Describe what happened.']],'Demo: your message now appears in the Dwellora team view of the live demo, where staff can reply. For anything urgent, call 112.');
+})();
+</script>
+<script>
+(function(){var i=document.getElementById('intro');if(!i)return;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){i.remove();return}
+document.getElementById('introlg').src=document.querySelector('.logo img').src;
+document.body.classList.add('lock');
+var done=function(){if(!i.parentNode)return;try{sessionStorage.setItem('dwintro','1')}catch(e){}i.classList.add('out');document.body.classList.remove('lock');setTimeout(function(){i.remove()},700)};
+var sk=document.getElementById('introskip');sk.addEventListener('click',done);document.addEventListener('keydown',function(e){if(e.key==='Escape')done()});
+setTimeout(done,3200);sk.focus()})();
+</script>
+</body>
+</html>
