@@ -7,7 +7,7 @@ from typing import Literal, Optional
 import jwt
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import RedirectResponse, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import create_engine, String, Integer, ForeignKey, Date, DateTime, Text, select
@@ -175,6 +175,14 @@ def booking_out(b, viewer):
     if viewer.role == "worker" and not (b.worker_id == viewer.id and b.status != "requested"):
         for k in ("address_line", "landmark", "pincode"): d.pop(k)
     return d
+
+@app.get("/", include_in_schema=False)
+def root_redirect():
+    return RedirectResponse(url="/docs")
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok"}
 
 @app.post("/api/quote")
 def get_quote(q: QuoteIn): return quote(q.services, q.start_date, q.end_date) | {"plan": plan_name(q.services)}
