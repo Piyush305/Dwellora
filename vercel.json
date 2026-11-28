@@ -1,4 +1,0 @@
-{
-  "buildCommand": "mkdir -p public && find . -maxdepth 1 -type f ! -name '*.py' ! -name '*.txt' ! -name '*.md' ! -name '*.bat' ! -name '*.sh' ! -name 'vercel.json' -exec cp {} public/ \\;",
-  "outputDirectory": "public"
-}
