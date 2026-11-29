@@ -190,7 +190,7 @@ body.lock{overflow:hidden}
 <form id="au" class="card" novalidate><h3 id="auh">Create your account</h3><div class="tabs"><button type="button" data-m="up" aria-pressed="true">Sign up</button><button type="button" data-m="in" aria-pressed="false">Log in</button></div>
 <div class="row" id="aun"><div><label for="v1">Full name</label><input id="v1" name="name" autocomplete="name"></div><div><label for="v2">Phone</label><input id="v2" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div></div>
 <div class="row"><div><label for="v3">Email</label><input id="v3" name="email" type="email" autocomplete="email"></div><div><label for="v4">Password</label><input id="v4" name="pw" type="password" autocomplete="current-password"></div></div>
-<p class="note">Demo only: no real account is created, the password is not stored, and any password of 8 or more characters works when you log in.</p>
+<p class="note">Use at least 8 characters for your password. Your session connects to the Dwellora API.</p>
 <p class="err" role="alert"></p><button class="btn" type="submit" id="aub">Create account</button></form>
 <div class="ok card" id="auok" hidden></div></div>
 <div><h3>Our own team, not contractors</h3><p>Every visit is done by a trained Dwellora team member. After you sign up, tell us what you need and we assign a worker from our staff. We’re starting in Bhopal and Indore.</p></div>
@@ -214,11 +214,27 @@ body.lock{overflow:hidden}
 </div></section>
 </main>
 
-<footer><div class="wrap"><b>Dwellora</b> · Your home. Always cared for. · Bhopal and Indore, Madhya Pradesh<br>Demo: everything on this page runs in your browser and nothing is sent anywhere.</div></footer>
+<footer><div class="wrap"><b>Dwellora</b> · Your home. Always cared for. · Bhopal and Indore, Madhya Pradesh<br>Connected to Dwellora API for accounts, bookings, support tickets and reviews.</div></footer>
 <a class="totop" href="#top" aria-label="Back to homepage">↑ Home</a>
 
 <script>
 (function(){
+var API_BASE='https://dwellora-api.onrender.com',TOKEN_KEY='dwellora_jwt';
+function getToken(){try{return localStorage.getItem(TOKEN_KEY)}catch(e){return null}}
+function setToken(t){try{if(t)localStorage.setItem(TOKEN_KEY,t);else localStorage.removeItem(TOKEN_KEY)}catch(e){}}
+async function api(path,opts){
+opts=opts||{};
+var headers={'Content-Type':'application/json'};
+if(opts.auth){var tk=getToken();if(tk)headers['Authorization']='Bearer '+tk}
+var res=await fetch(API_BASE+path,{method:opts.method||'GET',headers:headers,body:opts.body?JSON.stringify(opts.body):null});
+var data=await res.json().catch(function(){return {}});
+if(!res.ok)throw new Error(data.detail||data.message||('Request failed ('+res.status+')'));
+return data;
+}
+window.addEventListener('DOMContentLoaded',function(){
+fetch(API_BASE+'/api/health').catch(function(){});
+});
+
 var $=function(s){return document.querySelector(s)},boxes=[].slice.call(document.querySelectorAll('input[name=s]')),
 from=$('#from'),to=$('#to'),res=$('#res'),err=$('#err');
 var t=new Date(),iso=function(d){return d.toISOString().slice(0,10)};
@@ -241,24 +257,35 @@ return{plan:plan,days:days,sum:sum,v:v}}
 [from,to].concat(boxes).forEach(function(e){['input','change'].forEach(function(t){e.addEventListener(t,calc)})});
 document.querySelectorAll('[data-pick]').forEach(function(btn){btn.addEventListener('click',function(){
 var p=btn.dataset.pick.split(',');boxes.forEach(function(x){x.checked=p.indexOf(x.value)>-1});calc();$('#plan').scrollIntoView({behavior:'smooth'});$('#city').focus({preventScroll:true})})});
-$('#pf').addEventListener('submit',function(e){
-e.preventDefault();if(!AUTH.user()){err.textContent='Log in or sign up first, so we know who to contact.';$('#account').scrollIntoView({behavior:'smooth'});return}var r=calc();
+$('#pf').addEventListener('submit',async function(e){
+e.preventDefault();if(!AUTH.user()||!getToken()){err.textContent='Log in or sign up first, so we know who to contact.';$('#account').scrollIntoView({behavior:'smooth'});return}
+var r=calc();
 if(!r){if(!err.textContent)err.textContent='Add your dates and pick at least one service.';return}
 var nm=$('#nm').value.trim(),ph=$('#ph').value.replace(/\D/g,'').slice(-10);
 if(!nm||ph.length!==10){err.textContent='Enter your name and a 10-digit mobile number.';return}
-if($('#ad').value.trim().length<10||!/^\d{6}$/.test($('#pc').value.trim())){err.textContent='Enter your full address (house or flat number, street, area) and a 6-digit pincode.';$('#ad').focus();return}
-var ref='DW-'+Date.now().toString(36).toUpperCase().slice(-6);
-try{var k=JSON.parse(localStorage.getItem('dw')||'[]');k.push({ref:ref,plan:r.plan,city:$('#city').value,from:from.value,to:to.value});localStorage.setItem('dw',JSON.stringify(k))}catch(x){}
+var ad=$('#ad').value.trim(),lm=$('#lm').value.trim(),pc=$('#pc').value.trim();
+if(ad.length<10||!/^\d{6}$/.test(pc)){err.textContent='Enter your full address (house or flat number, street, area) and a 6-digit pincode.';$('#ad').focus();return}
+var btn=this.querySelector('button[type="submit"]');btn.disabled=true;
+try{
+var created=await api('/api/bookings',{method:'POST',auth:true,body:{services:r.v,start_date:from.value,end_date:to.value,city:$('#city').value,address_line:ad,landmark:lm||null,pincode:pc}});
+var ref='DW-'+String(created.id||Date.now()).padStart(6,'0');
+try{var k=JSON.parse(localStorage.getItem('dw')||'[]');k.push({ref:ref,plan:created.plan||r.plan,city:$('#city').value,from:from.value,to:to.value});localStorage.setItem('dw',JSON.stringify(k))}catch(x){}
 var ok=$('#ok');ok.hidden=false;
-ok.innerHTML='<b>Request saved, '+nm.replace(/[<>&]/g,'')+'.</b><br>Reference '+ref+' · '+r.plan+' in '+$('#city').value+'. Demo: your request now shows in the Customer dashboard. <a href="#demo">Open the live demo</a>';
-DW.addBooking(r,ref);$('#pf').hidden=true;ok.focus()});
+ok.innerHTML='<b>Saved to PostgreSQL database, '+nm.replace(/[<>&]/g,'')+'.</b><br>Booking #'+ref+' · '+(created.plan||r.plan)+' in '+$('#city').value+' · Total ₹'+Number(created.total||r.sum).toLocaleString('en-IN')+'.';
+DW.addBooking(r,ref);$('#pf').hidden=true;ok.focus();
+}catch(ex){
+err.textContent=ex.message||'Could not save booking.';
+}finally{
+btn.disabled=false;
+}
+});
 var tabs=[['Request a booking, pay securely, and see visit reports, attendance records and updates on your dashboard. Your address is shared only with the assigned provider.'],['Submit documents, set availability and manage assigned bookings. Customer addresses open only after you’re assigned.'],['Approve providers, manage the catalogue and pricing, and handle commissions, complaints and incident escalation.']];
 var tb=[].slice.call(document.querySelectorAll('[role=tab]')),pn=$('#p0')||document.createElement('div');
 function show(i){tb.forEach(function(x,j){x.setAttribute('aria-selected',j===i);x.tabIndex=j===i?0:-1});pn.textContent=tabs[i][0];pn.setAttribute('aria-labelledby','t'+i)}
 tb.forEach(function(x,i){x.addEventListener('click',function(){show(i)});x.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n===null)return;n=(n+3)%3;show(n);tb[n].focus()})});
 show(0);
 var DW=(function(){var K='dwdemo4',S=null,role='c',who='p1',el=$('#dview');
-var seed=function(){return{b:[{id:'DW-7E1G9K',svc:['personal'],plan:'Personal Security',city:'Indore · Imran Khan',from:'2026-12-12',to:'2026-12-13',total:2596,status:'confirmed',prov:'p5',paid:true,paidOn:'2026-11-26',rep:[],addr:'Plot 33, Sector C, Sudama Nagar, Indore 452009'},{id:'DW-3T6Y8Z',svc:['watch'],plan:'Home Watch',city:'Bhopal · Ananya Sharma',from:'2027-01-05',to:'2027-01-12',total:1487,status:'requested',prov:'',paid:false,rep:[],addr:'House 7, Shahpura Phase 2 (near Bittan Market), Bhopal 462016'},{id:'DW-5H8N3V',svc:['garden','watch','guard'],plan:'Complete Care',city:'Indore · Imran Khan',from:'2026-12-15',to:'2026-12-22',total:10986,status:'confirmed',prov:'p5',paid:false,rep:[],addr:'Plot 33, Sector C, Sudama Nagar, Indore 452009'},{id:'DW-9J2C6B',svc:['garden'],plan:'Green Care',city:'Bhopal · Neha Joshi',from:'2026-12-18',to:'2026-12-30',total:1699,status:'confirmed',prov:'p2',paid:true,rep:[],addr:'B-14, Arera Colony (near Ravindra Bhawan), Bhopal 462016'},{id:'DW-6P9W1X',svc:['watch'],plan:'Home Watch',city:'Bhopal · Priya Dubey',from:'2026-11-25',to:'2026-12-02',total:1487,status:'in_progress',prov:'p4',paid:true,rep:['Day 1: doors, windows and gate checked, all secure.','Day 3: collected one courier parcel and left it indoors.'],addr:'C-9, Kolar Road (near Lake View Square), Bhopal 462042'},{id:'DW-2R7D4E',svc:['garden'],plan:'Green Care',city:'Indore · Karan Mehta',from:'2026-11-27',to:'2026-12-04',total:991,status:'in_progress',prov:'p6',paid:true,rep:['Watered balcony and indoor plants. Soil moisture is good.'],addr:'Flat 402, Bhawarkua Road (near Geeta Bhawan), Indore 452001'},{id:'DW-1A2B3C',svc:['watch'],plan:'Home Watch',city:'Indore · Rohit Verma',from:'2026-10-02',to:'2026-10-09',total:1487,status:'completed',prov:'p1',paid:true,addr:'Flat 12, Scheme 54, Vijay Nagar (near C21 Mall), Indore 452010',rep:['Checked doors, windows and gate. Collected one parcel. No issues found.']},{id:'DW-8M3Q5T',svc:['garden','watch'],plan:'Complete Care',city:'Bhopal · Ananya Sharma',from:'2026-10-20',to:'2026-10-27',total:2354,status:'completed',prov:'p2',paid:true,rep:['Garden watered and trimmed. Doors and windows checked.','Final visit: all secure, no issues found.'],addr:'House 7, Shahpura Phase 2 (near Bittan Market), Bhopal 462016'},{id:'DW-4F7K2A',svc:['garden'],plan:'Green Care',city:'Bhopal · Neha Joshi',from:'2026-09-05',to:'2026-09-12',total:991,status:'completed',prov:'p2',paid:true,rep:['Watered all plants and trimmed the hedge.','Cleared fallen leaves from the entrance.'],addr:'B-14, Arera Colony (near Ravindra Bhawan), Bhopal 462016'}],pv:[{id:'p1',name:'Ravi Kumar',city:'Indore',service:'Home monitoring',st:'approved'},{id:'p2',name:'Meera Sharma',city:'Bhopal',service:'Plant and garden care',st:'approved'},{id:'p3',name:'Sunil Yadav',city:'Bhopal',service:'Residential security',st:'approved'},{id:'p4',name:'Deepak Rathore',city:'Bhopal',service:'Home monitoring',st:'approved'},{id:'p5',name:'Farhan Ali',city:'Indore',service:'Residential security',st:'approved'},{id:'p6',name:'Sneha Patel',city:'Indore',service:'Plant and garden care',st:'approved'}],tk:[{id:'t1',topic:'Question',name:'Ananya Sharma',msg:'Can I change my visit time on the 18th?',r:[]},{id:'t2',topic:'Complaint about a visit',name:'Priya Dubey',msg:'The first visit started an hour late.',r:[{by:'Dwellora team',text:'Sorry about the delay. We have shared your feedback with the team and will confirm arrival times by message from now on.'}]}]}};
+var seed=function(){return{b:[{id:'DW-7E1G9K',svc:['personal'],plan:'Personal Security',city:'Indore · Imran Khan',from:'2026-12-12',to:'2026-12-13',total:2596,status:'confirmed',prov:'p5',paid:true,paidOn:'2026-11-26',rep:[],addr:'Plot 33, Sector C, Sudama Nagar, Indore 452009'},{id:'DW-3T6Y8Z',svc:['watch'],plan:'Home Watch',city:'Bhopal · Ananya Sharma',from:'2027-01-05',to:'2027-01-12',total:1487,status:'requested',prov:'',paid:false,rep:[],addr:'House 7, Shahpura Phase 2 (near Bittan Market), Bhopal 462016'},{id:'DW-5H8N3V',svc:['garden','watch','guard'],plan:'Complete Care',city:'Indore · Imran Khan',from:'2026-12-15',to:'2026-12-22',total:10986,status:'confirmed',prov:'p5',paid:false,rep:[],addr:'Plot 33, Sector C, Sudama Nagar, Indore 452009'},{id:'DW-9J2C6B',svc:['garden'],plan:'Green Care',city:'Bhopal · Neha Joshi',from:'2026-12-18',to:'2026-12-30',total:1699,status:'confirmed',prov:'p2',paid:true,rep:[],addr:'B-14, Arera Colony (near Ravindra Bhawan), Bhopal 462016'},{id:'DW-6P9W1X',svc:['watch'],plan:'Home Watch',city:'Bhopal · Priya Dubey',from:'2026-11-25',to:'2026-12-02',total:1487,status:'in_progress',prov:'p4',paid:true,rep:['Day 1: doors, windows and gate checked, all secure.','Day 3: collected one courier parcel and left it indoors.'],addr:'C-9, Kolar Road (near Lake View Square), Bhopal 462042'},{id:'DW-2R7D4E',svc:['garden'],plan:'Green Care',city:'Indore · Karan Mehta',from:'2026-11-27',to:'2026-12-04',total:991,status:'in_progress',prov:'p6',paid:true,rep:['Watered balcony and indoor plants. Soil moisture is good.'],addr:'Flat 402, Bhawarkua Road (near Geeta Bhawan), Indore 452001'},{id:'DW-1A2B3C',svc:['watch'],plan:'Home Watch',city:'Indore · Rohit Verma',from:'2026-10-02',to:'2026-10-09',total:1487,status:'completed',prov:'p1',paid:true,addr:'Flat 12, Scheme 54, Vijay Nagar (near C21 Mall), Indore 452010',rep:['Checked doors, windows and gate. Collected one parcel. No issues found.']},{id:'DW-8M3Q5T',svc:['garden','watch'],plan:'Complete Care',city:'Bhopal · Ananya Sharma',from:'2026-10-20',to:'2026-10-27',total:2354,status:'completed',prov:'p2',paid:true,addr:'House 7, Shahpura Phase 2 (near Bittan Market), Bhopal 462016'},{id:'DW-4F7K2A',svc:['garden'],plan:'Green Care',city:'Bhopal · Neha Joshi',from:'2026-09-05',to:'2026-09-12',total:991,status:'completed',prov:'p2',paid:true,rep:['Watered all plants and trimmed the hedge.','Cleared fallen leaves from the entrance.'],addr:'B-14, Arera Colony (near Ravindra Bhawan), Bhopal 462016'}],pv:[{id:'p1',name:'Ravi Kumar',city:'Indore',service:'Home monitoring',st:'approved'},{id:'p2',name:'Meera Sharma',city:'Bhopal',service:'Plant and garden care',st:'approved'},{id:'p3',name:'Sunil Yadav',city:'Bhopal',service:'Residential security',st:'approved'},{id:'p4',name:'Deepak Rathore',city:'Bhopal',service:'Home monitoring',st:'approved'},{id:'p5',name:'Farhan Ali',city:'Indore',service:'Residential security',st:'approved'},{id:'p6',name:'Sneha Patel',city:'Indore',service:'Plant and garden care',st:'approved'}],tk:[{id:'t1',topic:'Question',name:'Ananya Sharma',msg:'Can I change my visit time on the 18th?',r:[]},{id:'t2',topic:'Complaint about a visit',name:'Priya Dubey',msg:'The first visit started an hour late.',r:[{by:'Dwellora team',text:'Sorry about the delay. We have shared your feedback with the team and will confirm arrival times by message from now on.'}]}]}};
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||seed();
 var save=function(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
@@ -326,16 +353,39 @@ hook:function(k,d,ref){if(k==='PV')S.pv.push({id:'a'+Date.now(),name:d.name,city
 var E=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
 var AUTH=(function(){var U=null,A={},mode='up',f=$('#au'),okb=$('#auok'),nacc=$('#nacc');
 try{U=JSON.parse(localStorage.getItem('dwuser'))}catch(e){}try{A=JSON.parse(localStorage.getItem('dwacc'))||{}}catch(e){}
+if(U&&!getToken()){U=null}
 var sv=function(){try{localStorage.setItem('dwuser',JSON.stringify(U));localStorage.setItem('dwacc',JSON.stringify(A))}catch(e){}};
-var paint=function(){[].forEach.call(f.querySelectorAll('[data-m]'),function(t){t.setAttribute('aria-pressed',t.dataset.m===mode)});$('#aun').hidden=mode==='in';$('#auh').textContent=mode==='up'?'Create your account':'Welcome back';$('#aub').textContent=mode==='up'?'Create account':'Log in';f.hidden=!!U;okb.hidden=!U;nacc.textContent=U?'Hi, '+U.name.split(' ')[0]:'Sign up or log in';
-if(U){okb.innerHTML=`<b>You’re signed in as ${E(U.name)}.</b><p>Request a booking in the planner, follow it in the live demo and leave a review.</p><button type='button' class='btn ghost' id='alo'>Log out</button>`;$('#nm').value=U.name;$('#ph').value=U.phone;$('#s1').value=U.name;$('#s2').value=U.phone}};
+var paint=function(){[].forEach.call(f.querySelectorAll('[data-m]'),function(t){t.setAttribute('aria-pressed',t.dataset.m===mode)});$('#aun').hidden=mode==='in';$('#auh').textContent=mode==='up'?'Create your account':'Welcome back';$('#aub').textContent=mode==='up'?'Create account':'Log in';f.hidden=!!U;okb.hidden=!U;nacc.textContent=U?'Hi, '+(U.name||'Member').split(' ')[0]:'Sign up or log in';
+if(U){okb.innerHTML=`<b>You’re signed in as ${E(U.name||U.email)}.</b><p>Request a booking in the planner, follow it in the live demo and leave a review.</p><button type='button' class='btn ghost' id='alo'>Log out</button>`;if(U.name)$('#nm').value=U.name;if(U.phone)$('#ph').value=U.phone;if(U.name)$('#s1').value=U.name;if(U.phone)$('#s2').value=U.phone}};
 f.addEventListener('click',function(e){var t=e.target.closest('[data-m]');if(t){mode=t.dataset.m;f.querySelector('.err').textContent='';paint()}});
-okb.addEventListener('click',function(e){if(e.target.id==='alo'){U=null;sv();paint()}});
-f.addEventListener('submit',function(e){e.preventDefault();var g=function(n){return f.elements[n].value.trim()},er=f.querySelector('.err'),em=g('email').toLowerCase();er.textContent='';
+okb.addEventListener('click',function(e){if(e.target.id==='alo'){U=null;setToken(null);sv();paint()}});
+f.addEventListener('submit',async function(e){e.preventDefault();var g=function(n){return f.elements[n].value.trim()},er=f.querySelector('.err'),em=g('email').toLowerCase(),pw=f.elements['pw'].value;er.textContent='';
 if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';return}
-if(f.elements['pw'].value.length<8){er.textContent='Use at least 8 characters for the password.';return}
-if(mode==='up'){if(!g('name')){er.textContent='Enter your full name.';return}var ph=g('phone').replace(/\D/g,'');if(ph.length!==10){er.textContent='Enter a 10-digit mobile number.';return}A[em]={name:g('name'),phone:ph,email:em}}else if(!A[em]){er.textContent='No account with that email. Sign up first.';return}
-U=A[em];sv();paint();f.reset()});
+if(pw.length<8){er.textContent='Use at least 8 characters for the password.';return}
+var nm=g('name'),ph=g('phone').replace(/\D/g,'');
+if(mode==='up'){if(!nm){er.textContent='Enter your full name.';return}if(ph.length!==10){er.textContent='Enter a 10-digit mobile number.';return}}
+var btn=$('#aub');btn.disabled=true;
+try{
+if(mode==='up'){
+var reg=await api('/api/auth/register',{method:'POST',body:{name:nm,phone:ph,email:em,password:pw}});
+if(!reg.token)throw new Error('No token returned by server.');
+setToken(reg.token);
+A[em]={name:nm,phone:ph,email:em,role:reg.role||'customer'};
+U=A[em];
+}else{
+var log=await api('/api/auth/login',{method:'POST',body:{email:em,password:pw}});
+if(!log.token)throw new Error('No token returned by server.');
+setToken(log.token);
+U=A[em]||{name:em.split('@')[0],phone:'',email:em,role:log.role||'customer'};
+A[em]=U;
+}
+sv();paint();f.reset();
+}catch(ex){
+er.textContent=ex.message||'Authentication failed.';
+}finally{
+btn.disabled=false;
+}
+});
 paint();return{user:function(){return U}}})();
 var RV=null;try{RV=JSON.parse(localStorage.getItem('dwrv'))}catch(e){}
 RV=RV||[{id:1,n:'Neha Joshi',c:'Bhopal',r:5,t:'We were away for ten days. Plants were healthy when we got back and the visit reports after each check were clear and detailed.',d:'2026-11-12',h:8},{id:2,n:'Rohit Verma',c:'Indore',r:5,t:'Booked Home Watch for a family wedding trip. A team member checked the house every second day and collected our parcels.',d:'2026-10-28',h:5},{id:3,n:'Ananya Sharma',c:'Bhopal',r:4,t:'Good experience overall. Booking was simple and the price shown matched the final bill. Would like evening visit slots too.',d:'2026-10-15',h:3},{id:4,n:'Imran Khan',c:'Indore',r:5,t:'The guard for our weekend event was punctual and professional. Easy to arrange with a single call.',d:'2026-09-30',h:2},{id:5,n:'Priya Dubey',c:'Bhopal',r:3,t:'Garden care was good, but the first visit started an hour late. The team apologised and the next visits were on time.',d:'2026-09-12',h:1},{id:6,n:'Karan Mehta',c:'Indore',r:5,t:'Having one team that handles security and garden care saves me from juggling people. Reports arrive the same day.',d:'2026-08-21',h:4}];
@@ -345,21 +395,56 @@ var rvr=function(){var n=RV.length,avg=RV.reduce(function(s,x){return s+x.r},0)/
 $('#rvs').innerHTML=`<div class='rsum'><div><div class='rbig'>${avg.toFixed(1)}</div>${st(Math.round(avg))}<div class='note'>${n} reviews</div></div><div style='flex:1'>${[5,4,3,2,1].map(function(k){var c=RV.filter(function(x){return x.r===k}).length;return `<div class='bar'><span>${k}</span><i><b style='width:${c/n*100}%'></b></i><span>${c}</span></div>`}).join('')}</div></div>`;
 var L=RV.slice().sort(rs==='new'?function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.id-a.id}:rs==='hi'?function(a,b){return b.r-a.r}:function(a,b){return a.r-b.r});
 $('#rvl').innerHTML=`<label for='rsort'>Sort by</label> <select id='rsort' style='width:auto'>${[['new','Newest'],['hi','Highest rating'],['lo','Lowest rating']].map(function(o){return `<option value='${o[0]}'${o[0]===rs?' selected':''}>${o[1]}</option>`}).join('')}</select>`+L.map(function(x){return `<div class='rc'><span class='av' aria-hidden='true' style='background:${['#2f6b4f','#12303b','#8a5a00','#6b3f7a'][x.n.charCodeAt(0)%4]}'>${E(x.n.charAt(0))}</span><b>${E(x.n)}</b> <span class='note'>${E(x.c)} · ${new Date(x.d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span><div>${st(x.r)}</div><p>${E(x.t)}</p><button class='btn ghost' data-h='${x.id}'${x.m?' disabled':''}>Helpful · ${x.h}</button></div>`}).join('')};
+api('/api/reviews').then(function(data){
+if(data&&Array.isArray(data.items)&&data.items.length){
+RV=data.items.map(function(it,idx){return{id:idx+1,n:it.name||'Customer',c:'Dwellora',r:+it.rating||5,t:it.text||'',d:(it.created||'').slice(0,10)||iso(t),h:0}});
+rvr();
+$('#rvmsg').textContent='Live reviews from Dwellora.';
+}
+}).catch(function(){});
 $('#reviews').addEventListener('change',function(e){if(e.target.id==='rsort'){rs=e.target.value;rvr();$('#rsort').focus()}});
 $('#reviews').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-if(t.id==='rvw'){if(!AUTH.user()){$('#rvmsg').textContent='Log in or sign up to write a review.';$('#account').scrollIntoView({behavior:'smooth'});return}$('#rf').hidden=false;$('#rt').focus();return}
+if(t.id==='rvw'){if(!AUTH.user()||!getToken()){$('#rvmsg').textContent='Log in or sign up to write a review.';$('#account').scrollIntoView({behavior:'smooth'});return}$('#rf').hidden=false;$('#rt').focus();return}
 if(t.dataset.h){var x=RV.filter(function(y){return y.id===+t.dataset.h})[0];if(x&&!x.m){x.h++;x.m=1;svr();rvr()}}});
-$('#rf').addEventListener('submit',function(e){e.preventDefault();var er=this.querySelector('.err'),tx=$('#rt').value.trim();if(tx.length<10){er.textContent='Write at least a sentence about your experience.';return}er.textContent='';
-RV.push({id:Date.now(),n:AUTH.user().name,c:'Customer',r:+$('#rr').value,t:tx,d:new Date().toISOString().slice(0,10),h:0});svr();rvr();this.hidden=true;$('#rt').value='';$('#rvmsg').textContent='Thanks, your review is posted.'});
+$('#rf').addEventListener('submit',async function(e){e.preventDefault();var er=this.querySelector('.err'),tx=$('#rt').value.trim(),rt=+$('#rr').value;
+if(!AUTH.user()||!getToken()){er.textContent='Sign in first to post a review.';return}
+if(tx.length<10){er.textContent='Write at least a sentence about your experience.';return}
+er.textContent='';
+var btn=this.querySelector('button[type="submit"]');btn.disabled=true;
+try{
+await api('/api/reviews',{method:'POST',auth:true,body:{rating:rt,text:tx}});
+RV.unshift({id:Date.now(),n:AUTH.user().name||AUTH.user().email,c:'Dwellora',r:rt,t:tx,d:iso(new Date()),h:0});
+svr();rvr();this.hidden=true;$('#rt').value='';$('#rvmsg').textContent='Thanks, your review is posted.';
+}catch(ex){
+er.textContent=ex.message||'Could not post review.';
+}finally{
+btn.disabled=false;
+}
+});
 rvr();
-function wire(id,out,key,fields,msg){var f=$(id);if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var er=f.querySelector('.err'),d={};er.textContent='';
-for(var i=0;i<fields.length;i++){var el=f.elements[fields[i][0]];if(fields[i][1]&&!el.value.trim()){er.textContent=fields[i][2];el.focus();return}d[fields[i][0]]=el.value.trim()}
-if(d.phone.replace(/\D/g,'').length<10){er.textContent='Enter a 10-digit mobile number.';f.elements.phone.focus();return}
-var ref=key+'-'+Date.now().toString(36).toUpperCase().slice(-6);
-try{var k=JSON.parse(localStorage.getItem(key)||'[]');k.push({ref:ref,topic:d.type||d.service,city:d.city||''});localStorage.setItem(key,JSON.stringify(k))}catch(x){}
-DW.hook(key,d,ref);var o=$(out);o.hidden=false;o.innerHTML='<b>Saved. Reference '+ref+'.</b><br>'+msg;f.hidden=true;o.focus()})}
-wire('#pv','#pvok','PV',[['name',1,'Enter your name or agency.'],['phone',1,'Enter your phone number.'],['city',0],['service',0]],'Demo: your application now appears in the Admin view of the live demo for approval.');
-wire('#sp','#spok','SP',[['name',1,'Enter your name.'],['phone',1,'Enter your phone number.'],['type',0],['msg',1,'Describe what happened.']],'Demo: your message now appears in the Dwellora team view of the live demo, where staff can reply. For anything urgent, call 112.');
+
+$('#sp').addEventListener('submit',async function(e){
+e.preventDefault();
+var f=this,er=f.querySelector('.err'),nm=f.elements['name'].value.trim(),ph=f.elements['phone'].value.replace(/\D/g,''),tp=f.elements['type'].value.slice(0,40),rf=f.elements['ref'].value.trim().slice(0,20),mg=f.elements['msg'].value.trim();
+er.textContent='';
+if(!nm){er.textContent='Enter your name.';f.elements['name'].focus();return}
+if(ph.length<10){er.textContent='Enter a 10-digit mobile number.';f.elements['phone'].focus();return}
+if(mg.length<5){er.textContent='Describe what happened (at least 5 characters).';f.elements['msg'].focus();return}
+if(!AUTH.user()||!getToken()){er.textContent='Sign in first so we can link your support ticket.';$('#account').scrollIntoView({behavior:'smooth'});return}
+var btn=f.querySelector('button[type="submit"]');btn.disabled=true;
+try{
+var out=await api('/api/support',{method:'POST',auth:true,body:{topic:tp,booking_ref:rf||null,message:mg}});
+var ticketRef=out.ref||('SP-'+Date.now().toString(36).toUpperCase().slice(-6));
+DW.hook('SP',{type:tp,name:nm,msg:mg},ticketRef);
+var o=$('#spok');o.hidden=false;
+o.innerHTML='<b>Saved. Reference '+E(ticketRef)+'.</b><br>Your support request has been sent to the Dwellora team. For anything urgent, call 112.';
+f.hidden=true;o.focus();
+}catch(ex){
+er.textContent=ex.message||'Could not send support request.';
+}finally{
+btn.disabled=false;
+}
+});
 })();
 </script>
 <script>
